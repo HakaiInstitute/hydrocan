@@ -73,7 +73,7 @@ library(ggplot2)
 ### Downloading HYDAT
 
 `tidyhydat` reads WSC data from a local copy of the
-[HYDAT database](https://www.canada.ca/en/environment-climate-change/services/water-overview/quantity/monitoring/survey/data-products-services/national-archive-hydat.html).
+[HYDAT database](https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/).
 Download it once with the following function. `tidyhydat` saves the database
 and finds it again in later R sessions. HYDAT is large, so the download takes
 several minutes:

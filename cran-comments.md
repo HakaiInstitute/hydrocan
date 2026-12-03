@@ -1,8 +1,9 @@
-## hydrocan 0.0.2
+## hydrocan 0.0.3
 
-- Exclude Hakai station IDs from the bundled `bc_aquarius_stations` list so that
-  stations already served by the Hakai ERDDAP adapter are no longer duplicated by
-  the BC Aquarius adapter (#28)
+- Fix the BC Aquarius adapter, which dropped the last requested day from both
+  daily and sub-daily results because the upstream API treats the end time as an
+  exclusive cutoff (#35, #36).
+- Expand the combining-sources vignette (#27).
 
 ## R CMD check results
 

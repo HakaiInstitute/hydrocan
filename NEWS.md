@@ -13,6 +13,9 @@
 - The BC Aquarius source description now explains that logger sites only
   update their reviewed (Working) series after field visits, so recent data
   can lag by months. Real-time stations are not affected.
+- Rebuild the bundled BC Aquarius station list, which adds 18 stations.
+  08HB0037 (Headquarters Creek Upstream of Tsolum River) is removed because
+  the portal no longer publishes a Working discharge series for it.
 
 # hydrocan 0.0.2
 

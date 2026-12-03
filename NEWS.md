@@ -4,6 +4,15 @@
   day was dropped from both daily and sub-daily results, because the Aquarius
   API treats the end time as an exclusive cutoff at 00:00 UTC (#35, #36).
 - Expand the combining-sources vignette (#27).
+- BC Aquarius stations that were reporting when the station list was built now
+  have `period_end` set to `NA`, matching the CEHQ and Hydro-Québec sources.
+  Previously they carried the snapshot date, so `is.na(period_end)` found no
+  active BC stations. The list is now rebuilt at each release.
+- BC Aquarius daily results no longer include the current UTC day, which
+  Aquarius returns as `NaN` or as a mean over a partial day.
+- The BC Aquarius source description now explains that logger sites only
+  update their reviewed (Working) series after field visits, so recent data
+  can lag by months. Real-time stations are not affected.
 
 # hydrocan 0.0.2
 

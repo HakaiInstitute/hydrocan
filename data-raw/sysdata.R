@@ -1,7 +1,9 @@
 # Internal package data
 #
 # Builds all objects stored in R/sysdata.rda. Re-run this script and commit the
-# updated R/sysdata.rda whenever source data changes.
+# updated R/sysdata.rda as part of every release, so that station lists and
+# periods of record are no older than the release itself. It also needs
+# re-running whenever source data changes between releases.
 
 # CEHQ remark code lookup table ----------------------------------------------
 #
@@ -182,13 +184,13 @@ bc_stage <- bc_fetch_datasets(bc_param_ids[["Stage"]])
 
 bc_datasets <- dplyr::bind_rows(bc_discharge, bc_stage)
 
-# The adapter fetches the "Working" series for each parameter
-# ({parameter}.Working@{id}). Only stations exposing a Working discharge or
-# stage dataset are actually retrievable, so restrict the station list to
-# those. Other dataset labels (Field Visits, Logger, Telemetry, ...) catalogue
-# data the adapter cannot request and would otherwise list stations that
-# return no rows. A station is kept if it has a Working discharge or stage
-# series; the parameter prefix records which are available.
+# The adapter deliberately serves only the reviewed "Working" series for each
+# parameter ({parameter}.Working@{id}), so restrict the station list to
+# stations exposing a Working discharge or stage dataset. Other dataset labels
+# (Field Visits, Logger, Telemetry, ...) are excluded on purpose: telemetry in
+# particular is raw, unreviewed real-time data that the approval level cannot
+# distinguish from Working data. A station is kept if it has a Working
+# discharge or stage series; the parameter prefix records which are available.
 bc_datasets <- bc_datasets |>
   dplyr::filter(
     grepl("^(Discharge|Stage)\\.Working@", DatasetIdentifier)
@@ -222,6 +224,21 @@ bc_stations_meta <- bc_datasets |>
       as.Date(NA)
     ),
     period_end = dplyr::if_else(is.finite(period_end), period_end, as.Date(NA))
+  )
+
+# A station whose record ends within a few days of the build is still
+# reporting, so its period_end is set to NA to mark the record as ongoing,
+# matching how the CEHQ and Hydro-Quebec adapters represent open stations.
+# The tolerance absorbs normal telemetry and processing delay; logger sites
+# that lag by months keep their last observed date.
+bc_open_record_days <- 7L
+bc_stations_meta <- bc_stations_meta |>
+  dplyr::mutate(
+    period_end = dplyr::if_else(
+      period_end >= Sys.Date() - bc_open_record_days,
+      as.Date(NA),
+      period_end
+    )
   )
 
 # Hakai-operated stations also published to the BC Aquarius portal. Dropped

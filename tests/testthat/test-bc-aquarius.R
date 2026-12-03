@@ -153,3 +153,22 @@ test_that("bc_aquarius fetch_flows covers all of end_date and nothing after", {
   )
   expect_true(all(result$timestamp < as.POSIXct("2026-05-08", tz = "UTC")))
 })
+
+test_that(".drop_incomplete_day removes the current and later UTC days", {
+  daily <- tibble::tibble(
+    timestamp = as.POSIXct(
+      c("2026-12-01", "2026-12-02", "2026-12-03"),
+      tz = "UTC"
+    ),
+    value = c(1, 2, NaN)
+  )
+  # 23:00 on 2026-12-02 in Vancouver is already 2026-12-03 in UTC, so the
+  # incomplete day is 2026-12-03 regardless of the local time zone.
+  now <- as.POSIXct("2026-12-02 23:00:00", tz = "America/Vancouver")
+  result <- .drop_incomplete_day(daily, now = now)
+  expect_equal(
+    as.Date(result$timestamp, tz = "UTC"),
+    as.Date(c("2026-12-01", "2026-12-02"))
+  )
+  expect_false(anyNA(result$value))
+})

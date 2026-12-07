@@ -48,7 +48,7 @@ exemple est la rivière Tsolum, près de Courtenay (C.-B.). La vignette aborde :
 1. Répertorier et citer les sources de données
 2. la recherche de stations dans une zone d'étude
 3. la lecture des données de débit
-4. l'ajout des données des RHC à l'aide de `tidyhydat`
+4. l'ajout de données des RHC à partir de `tidyhydat`
 5. la vérification et la représentation graphique des données combinées
 
 Cette vignette est un guide général. Les arguments et les résultats de chaque

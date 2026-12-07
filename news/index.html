@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hydrocan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,11 +41,13 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.2.9000" id="hydrocan-0029000">hydrocan 0.0.2.9000<a class="anchor" aria-label="anchor" href="#hydrocan-0029000"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.0.3" id="hydrocan-003">hydrocan 0.0.3<a class="anchor" aria-label="anchor" href="#hydrocan-003"></a></h2>
 <ul><li>BC Aquarius requests now include <code>end_date</code>. Previously the last requested day was dropped from both daily and sub-daily results, because the Aquarius API treats the end time as an exclusive cutoff at 00:00 UTC (<a href="https://github.com/HakaiInstitute/hydrocan/issues/35" class="external-link">#35</a>, <a href="https://github.com/HakaiInstitute/hydrocan/issues/36" class="external-link">#36</a>).</li>
+<li>Expand the combining-sources vignette (<a href="https://github.com/HakaiInstitute/hydrocan/issues/27" class="external-link">#27</a>).</li>
 <li>BC Aquarius stations that were reporting when the station list was built now have <code>period_end</code> set to <code>NA</code>, matching the CEHQ and Hydro-Québec sources. Previously they carried the snapshot date, so <code>is.na(period_end)</code> found no active BC stations. The list is now rebuilt at each release.</li>
 <li>BC Aquarius daily results no longer include the current UTC day, which Aquarius returns as <code>NaN</code> or as a mean over a partial day.</li>
 <li>The BC Aquarius source description now explains that logger sites only update their reviewed (Working) series after field visits, so recent data can lag by months. Real-time stations are not affected.</li>
+<li>Rebuild the bundled BC Aquarius station list, which adds 18 stations. 08HB0037 (Headquarters Creek Upstream of Tsolum River) is removed because the portal no longer publishes a Working discharge series for it.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.2" id="hydrocan-002">hydrocan 0.0.2<a class="anchor" aria-label="anchor" href="#hydrocan-002"></a></h2><p class="text-muted">CRAN release: 2026-10-19</p>

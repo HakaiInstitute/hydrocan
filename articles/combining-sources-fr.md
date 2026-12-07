@@ -158,12 +158,11 @@ majuscules et minuscules :
 stations |>
   filter(grepl("tsolum", station_name, ignore.case = TRUE)) |>
   select(station_id, station_name, provider_name)
-#> # A tibble: 3 × 3
-#>   station_id station_name                                provider_name
-#>   <chr>      <chr>                                       <chr>        
-#> 1 08HA0038   Tsolum River at Fitzgerald Rd bridge        bc_aquarius  
-#> 2 08HB0012   Tsolum River near end of Michaels Dr        bc_aquarius  
-#> 3 08HB0037   Headquarters Creek Upstream of Tsolum River bc_aquarius
+#> # A tibble: 2 × 3
+#>   station_id station_name                         provider_name
+#>   <chr>      <chr>                                <chr>        
+#> 1 08HA0038   Tsolum River at Fitzgerald Rd bridge bc_aquarius  
+#> 2 08HB0012   Tsolum River near end of Michaels Dr bc_aquarius
 ```
 
 Une recherche par nom manque les affluents dont le nom ne mentionne pas
@@ -185,15 +184,14 @@ tsolum_area <- stations |>
 
 tsolum_area |>
   select(station_id, station_name, provider_name)
-#> # A tibble: 6 × 3
-#>   station_id station_name                                provider_name
-#>   <chr>      <chr>                                       <chr>        
-#> 1 08HA0038   Tsolum River at Fitzgerald Rd bridge        bc_aquarius  
-#> 2 08HB0012   Tsolum River near end of Michaels Dr        bc_aquarius  
-#> 3 08HB0018   Morrison Creek near the Mouth               bc_aquarius  
-#> 4 08HB0030   Portuguese Creek at Headquarters Rd         bc_aquarius  
-#> 5 08HB0034   Morrison Creek at Arden Road                bc_aquarius  
-#> 6 08HB0037   Headquarters Creek Upstream of Tsolum River bc_aquarius
+#> # A tibble: 5 × 3
+#>   station_id station_name                         provider_name
+#>   <chr>      <chr>                                <chr>        
+#> 1 08HA0038   Tsolum River at Fitzgerald Rd bridge bc_aquarius  
+#> 2 08HB0012   Tsolum River near end of Michaels Dr bc_aquarius  
+#> 3 08HB0018   Morrison Creek near the Mouth        bc_aquarius  
+#> 4 08HB0030   Portuguese Creek at Headquarters Rd  bc_aquarius  
+#> 5 08HB0034   Morrison Creek at Arden Road         bc_aquarius
 ```
 
 Cette recherche trouve aussi les stations des ruisseaux Morrison et
@@ -216,9 +214,9 @@ tsolum_area |>
 #> # A tibble: 3 × 4
 #>   station_id station_name                         period_start period_end
 #>   <chr>      <chr>                                <date>       <date>    
-#> 1 08HA0038   Tsolum River at Fitzgerald Rd bridge 2022-07-13   2026-06-04
+#> 1 08HA0038   Tsolum River at Fitzgerald Rd bridge 2022-07-13   2026-10-15
 #> 2 08HB0012   Tsolum River near end of Michaels Dr 2012-09-13   2026-05-15
-#> 3 08HB0034   Morrison Creek at Arden Road         2023-09-20   2026-04-09
+#> 3 08HB0034   Morrison Creek at Arden Road         2023-09-20   2026-10-07
 ```
 
 `is.na(period_end)` conserve les stations sans date de fin, ce que

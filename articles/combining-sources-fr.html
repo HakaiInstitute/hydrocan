@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hydrocan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -207,12 +207,11 @@ minuscules :</p>
 <code class="sourceCode R"><span><span class="va">stations</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"tsolum"</span>, <span class="va">station_name</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">station_id</span>, <span class="va">station_name</span>, <span class="va">provider_name</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
-<span><span class="co">#&gt;   station_id station_name                                provider_name</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;                                       &lt;chr&gt;        </span></span>
-<span><span class="co">#&gt; 1 08HA0038   Tsolum River at Fitzgerald Rd bridge        bc_aquarius  </span></span>
-<span><span class="co">#&gt; 2 08HB0012   Tsolum River near end of Michaels Dr        bc_aquarius  </span></span>
-<span><span class="co">#&gt; 3 08HB0037   Headquarters Creek Upstream of Tsolum River bc_aquarius</span></span></code></pre></div>
+<span><span class="co">#&gt; # A tibble: 2 × 3</span></span>
+<span><span class="co">#&gt;   station_id station_name                         provider_name</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;                                &lt;chr&gt;        </span></span>
+<span><span class="co">#&gt; 1 08HA0038   Tsolum River at Fitzgerald Rd bridge bc_aquarius  </span></span>
+<span><span class="co">#&gt; 2 08HB0012   Tsolum River near end of Michaels Dr bc_aquarius</span></span></code></pre></div>
 <p>Une recherche par nom manque les affluents dont le nom ne mentionne
 pas la rivière, comme les ruisseaux Morrison et Portuguese.</p>
 </div>
@@ -231,15 +230,14 @@ fonctionne de la même façon pour tous les fournisseurs :</p>
 <span></span>
 <span><span class="va">tsolum_area</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">station_id</span>, <span class="va">station_name</span>, <span class="va">provider_name</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 6 × 3</span></span>
-<span><span class="co">#&gt;   station_id station_name                                provider_name</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;                                       &lt;chr&gt;        </span></span>
-<span><span class="co">#&gt; 1 08HA0038   Tsolum River at Fitzgerald Rd bridge        bc_aquarius  </span></span>
-<span><span class="co">#&gt; 2 08HB0012   Tsolum River near end of Michaels Dr        bc_aquarius  </span></span>
-<span><span class="co">#&gt; 3 08HB0018   Morrison Creek near the Mouth               bc_aquarius  </span></span>
-<span><span class="co">#&gt; 4 08HB0030   Portuguese Creek at Headquarters Rd         bc_aquarius  </span></span>
-<span><span class="co">#&gt; 5 08HB0034   Morrison Creek at Arden Road                bc_aquarius  </span></span>
-<span><span class="co">#&gt; 6 08HB0037   Headquarters Creek Upstream of Tsolum River bc_aquarius</span></span></code></pre></div>
+<span><span class="co">#&gt; # A tibble: 5 × 3</span></span>
+<span><span class="co">#&gt;   station_id station_name                         provider_name</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;                                &lt;chr&gt;        </span></span>
+<span><span class="co">#&gt; 1 08HA0038   Tsolum River at Fitzgerald Rd bridge bc_aquarius  </span></span>
+<span><span class="co">#&gt; 2 08HB0012   Tsolum River near end of Michaels Dr bc_aquarius  </span></span>
+<span><span class="co">#&gt; 3 08HB0018   Morrison Creek near the Mouth        bc_aquarius  </span></span>
+<span><span class="co">#&gt; 4 08HB0030   Portuguese Creek at Headquarters Rd  bc_aquarius  </span></span>
+<span><span class="co">#&gt; 5 08HB0034   Morrison Creek at Arden Road         bc_aquarius</span></span></code></pre></div>
 <p>Cette recherche trouve aussi les stations des ruisseaux Morrison et
 Portuguese.</p>
 </div>
@@ -259,9 +257,9 @@ les stations dont l’enregistrement couvre toute l’année 2024 :</p>
 <span><span class="co">#&gt; # A tibble: 3 × 4</span></span>
 <span><span class="co">#&gt;   station_id station_name                         period_start period_end</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;                                &lt;date&gt;       &lt;date&gt;    </span></span>
-<span><span class="co">#&gt; 1 08HA0038   Tsolum River at Fitzgerald Rd bridge 2022-07-13   2026-06-04</span></span>
+<span><span class="co">#&gt; 1 08HA0038   Tsolum River at Fitzgerald Rd bridge 2022-07-13   2026-10-15</span></span>
 <span><span class="co">#&gt; 2 08HB0012   Tsolum River near end of Michaels Dr 2012-09-13   2026-05-15</span></span>
-<span><span class="co">#&gt; 3 08HB0034   Morrison Creek at Arden Road         2023-09-20   2026-04-09</span></span></code></pre></div>
+<span><span class="co">#&gt; 3 08HB0034   Morrison Creek at Arden Road         2023-09-20   2026-10-07</span></span></code></pre></div>
 <p><code>is.na(period_end)</code> conserve les stations sans date de
 fin, ce que certains fournisseurs utilisent pour les stations toujours
 en service. Ces dates proviennent des métadonnées de chaque fournisseur

@@ -1,6 +1,6 @@
 # Changelog
 
-## hydrocan 0.0.2.9000
+## hydrocan 0.0.3
 
 - BC Aquarius requests now include `end_date`. Previously the last
   requested day was dropped from both daily and sub-daily results,
@@ -8,6 +8,8 @@
   00:00 UTC
   ([\#35](https://github.com/HakaiInstitute/hydrocan/issues/35),
   [\#36](https://github.com/HakaiInstitute/hydrocan/issues/36)).
+- Expand the combining-sources vignette
+  ([\#27](https://github.com/HakaiInstitute/hydrocan/issues/27)).
 - BC Aquarius stations that were reporting when the station list was
   built now have `period_end` set to `NA`, matching the CEHQ and
   Hydro-Québec sources. Previously they carried the snapshot date, so
@@ -18,6 +20,10 @@
 - The BC Aquarius source description now explains that logger sites only
   update their reviewed (Working) series after field visits, so recent
   data can lag by months. Real-time stations are not affected.
+- Rebuild the bundled BC Aquarius station list, which adds 18 stations.
+  08HB0037 (Headquarters Creek Upstream of Tsolum River) is removed
+  because the portal no longer publishes a Working discharge series for
+  it.
 
 ## hydrocan 0.0.2
 

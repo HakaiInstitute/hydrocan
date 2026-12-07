@@ -4,7 +4,8 @@ hydrocan provides unified access to Canadian hydrometric data from
 diverse web-published sources. It is complementary to
 [tidyhydat](https://docs.ropensci.org/tidyhydat/), which covers the
 federal Water Survey of Canada (WSC) network. hydrocan adds provincial
-and utility networks data sources that have no existing R package.
+and utility networks data sources that are not served by an existing R
+package.
 
 Every function returns a consistent tibble regardless of the underlying
 data source, so analysis code works unchanged as new sources are added.
@@ -81,27 +82,27 @@ hc_read_daily_flows(
   start_date = Sys.Date() - 30
 )
 #> ── hydrocan ────────────────────────────────────────────────────────────────────
-#>   Observations: 32
+#>   Observations: 31
 #>   Sources: cehq, hydroquebec
 #>   Parameters: water_discharge, water_inflow
-#>   Date range: 2026-09-19 to 2026-10-15
+#>   Date range: 2026-11-07 to 2026-12-03
 #>   Stations: 2 returned
 #> ✔ All stations returned.
 #> ────────────────────────────────────────────────────────────────────────────────
-#> # A tibble: 32 × 8
+#> # A tibble: 31 × 8
 #>    station_id date       value parameter       unit  provider_name quality_code
 #>  * <chr>      <date>     <dbl> <chr>           <chr> <chr>         <chr>       
-#>  1 030101     2026-09-19 1.06  water_discharge m3/s  cehq          MJ          
-#>  2 030101     2026-09-20 0.998 water_discharge m3/s  cehq          MJ          
-#>  3 030101     2026-09-21 0.950 water_discharge m3/s  cehq          MJ          
-#>  4 030101     2026-09-22 0.905 water_discharge m3/s  cehq          MJ          
-#>  5 030101     2026-09-23 0.852 water_discharge m3/s  cehq          MJ          
-#>  6 030101     2026-09-24 0.815 water_discharge m3/s  cehq          MJ          
-#>  7 030101     2026-09-25 0.787 water_discharge m3/s  cehq          MJ          
-#>  8 030101     2026-09-26 0.758 water_discharge m3/s  cehq          MJ          
-#>  9 030101     2026-09-27 0.726 water_discharge m3/s  cehq          MJ          
-#> 10 030101     2026-09-28 0.720 water_discharge m3/s  cehq          MJ          
-#> # ℹ 22 more rows
+#>  1 030101     2026-11-07  4.33 water_discharge m3/s  cehq          MJ          
+#>  2 030101     2026-11-08  4.55 water_discharge m3/s  cehq          MJ          
+#>  3 030101     2026-11-09  8.65 water_discharge m3/s  cehq          MJ          
+#>  4 030101     2026-11-10 10.4  water_discharge m3/s  cehq          MJ          
+#>  5 030101     2026-11-11  9.35 water_discharge m3/s  cehq          MJ          
+#>  6 030101     2026-11-12  8.36 water_discharge m3/s  cehq          MJ          
+#>  7 030101     2026-11-13  6.83 water_discharge m3/s  cehq          MJ          
+#>  8 030101     2026-11-14  5.6  water_discharge m3/s  cehq          MJ          
+#>  9 030101     2026-11-15  5.03 water_discharge m3/s  cehq          MJ          
+#> 10 030101     2026-11-16  4.73 water_discharge m3/s  cehq          MJ          
+#> # ℹ 21 more rows
 #> # ℹ 1 more variable: qf_desc <chr>
 ```
 
@@ -120,25 +121,25 @@ hc_read_flows(
 #> ── hydrocan ────────────────────────────────────────────────────────────────────
 #>   Observations: 288
 #>   Source: hydroquebec
-#>   Parameters: water_discharge_turbined, water_discharge,
+#>   Parameters: water_discharge, water_discharge_turbined,
 #>   water_discharge_spilled
-#>   Date range: 2026-10-12 to 2026-10-15 23:00:00
+#>   Date range: 2026-11-30 to 2026-12-03 23:00:00
 #>   Station: 1 returned
 #> ✔ All stations returned.
 #> ────────────────────────────────────────────────────────────────────────────────
 #> # A tibble: 288 × 8
 #>    station_id timestamp           value parameter            unit  provider_name
 #>  * <chr>      <dttm>              <dbl> <chr>                <chr> <chr>        
-#>  1 3-100      2026-10-12 00:00:00  172. water_discharge_tur… m3/s  hydroquebec  
-#>  2 3-100      2026-10-12 00:00:00  172. water_discharge      m3/s  hydroquebec  
-#>  3 3-100      2026-10-12 00:00:00    0  water_discharge_spi… m3/s  hydroquebec  
-#>  4 3-100      2026-10-12 01:00:00    0  water_discharge_spi… m3/s  hydroquebec  
-#>  5 3-100      2026-10-12 01:00:00  171. water_discharge_tur… m3/s  hydroquebec  
-#>  6 3-100      2026-10-12 01:00:00  171. water_discharge      m3/s  hydroquebec  
-#>  7 3-100      2026-10-12 02:00:00    0  water_discharge_spi… m3/s  hydroquebec  
-#>  8 3-100      2026-10-12 02:00:00  172. water_discharge_tur… m3/s  hydroquebec  
-#>  9 3-100      2026-10-12 02:00:00  172. water_discharge      m3/s  hydroquebec  
-#> 10 3-100      2026-10-12 03:00:00  172. water_discharge      m3/s  hydroquebec  
+#>  1 3-100      2026-11-30 00:00:00  176. water_discharge      m3/s  hydroquebec  
+#>  2 3-100      2026-11-30 00:00:00  176. water_discharge_tur… m3/s  hydroquebec  
+#>  3 3-100      2026-11-30 00:00:00    0  water_discharge_spi… m3/s  hydroquebec  
+#>  4 3-100      2026-11-30 01:00:00    0  water_discharge_spi… m3/s  hydroquebec  
+#>  5 3-100      2026-11-30 01:00:00  174. water_discharge      m3/s  hydroquebec  
+#>  6 3-100      2026-11-30 01:00:00  174. water_discharge_tur… m3/s  hydroquebec  
+#>  7 3-100      2026-11-30 02:00:00    0  water_discharge_spi… m3/s  hydroquebec  
+#>  8 3-100      2026-11-30 02:00:00  175. water_discharge_tur… m3/s  hydroquebec  
+#>  9 3-100      2026-11-30 02:00:00  175. water_discharge      m3/s  hydroquebec  
+#> 10 3-100      2026-11-30 03:00:00  175. water_discharge      m3/s  hydroquebec  
 #> # ℹ 278 more rows
 #> # ℹ 2 more variables: quality_code <chr>, qf_desc <chr>
 ```

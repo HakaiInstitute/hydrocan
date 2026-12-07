@@ -18,3 +18,4 @@
 ^scratch$
 ^daily_mean_comparison$
 ^SSN.*\.csv$
+^release_process\.md$

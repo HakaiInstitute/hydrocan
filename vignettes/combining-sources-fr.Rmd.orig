@@ -132,7 +132,7 @@ stations <- hc_read_stations()
 
 Si vous connaissez la rivière, cherchez dans les noms des stations. Par
 exemple, `grepl()` avec `ignore.case = TRUE` repère une partie d'un nom sans
-tenir compte de la casse :
+tenir compte des majuscules et minuscules :
 
 ```{r stations-name}
 stations |>

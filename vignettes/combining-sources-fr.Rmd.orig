@@ -1,0 +1,408 @@
+---
+title: "Combiner des données de plusieurs sources"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Combiner des données de plusieurs sources}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!--
+This vignette is precomputed because it queries live web services. Edit
+vignettes/combining-sources-fr.Rmd.orig, not combining-sources-fr.Rmd, then
+rebuild from the package root with source("vignettes/precompile.R"). It is the
+French translation of combining-sources.Rmd.orig; keep the two in sync.
+-->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "combining-sources-fr-",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+## Aperçu
+
+`hydrocan` est un ensemble de fonctions R qui permettent de lire des données de
+débit et de niveau d'eau provenant de fournisseurs de données canadiens. Chaque
+fournisseur publie ses données dans son propre format, avec ses propres fuseaux
+horaires et codes de qualité. `hydrocan` renvoie les données de chaque
+fournisseur avec les mêmes colonnes, de sorte que les résultats de différents
+fournisseurs peuvent être combinés directement.
+
+`hydrocan` couvre les réseaux de surveillance provinciaux, ceux des services
+publics et ceux des organismes de recherche. Il ne couvre pas le réseau fédéral
+des Relevés hydrologiques du Canada (RHC, ou WSC en anglais), qui est
+accessible avec [`tidyhydat`](https://docs.ropensci.org/tidyhydat/).
+
+Cette vignette présente un flux de travail courant : constituer un tableau
+unique de toutes les données de débit disponibles pour une zone d'étude, en
+utilisant `hydrocan` et `tidyhydat` ensemble. La zone d'étude choisie en
+exemple est la rivière Tsolum, près de Courtenay (C.-B.). La vignette aborde :
+
+1. Répertorier et citer les sources de données
+2. la recherche de stations dans une zone d'étude
+3. la lecture des données de débit
+4. l'ajout de données des RHC à partir de `tidyhydat`
+5. la vérification et la représentation graphique des données combinées
+
+Cette vignette est un guide général. Les arguments et les résultats de chaque
+fonction sont documentés en détail dans sa page d'aide; voir
+[https://hakaiinstitute.github.io/hydrocan/reference/index.html](https://hakaiinstitute.github.io/hydrocan/reference/index.html).
+
+## Installation
+
+Installez `hydrocan` à partir du CRAN, ou la version de développement à partir
+du r-universe de l'Institut Hakai :
+
+```{r install, eval = FALSE}
+install.packages("hydrocan")
+
+install.packages("hydrocan", repos = "https://hakaiinstitute.r-universe.dev")
+```
+
+Cette vignette utilise également `dplyr`, `ggplot2` et `tidyhydat` :
+
+```{r libraries, message = FALSE}
+library(hydrocan)
+library(dplyr)
+library(ggplot2)
+```
+
+### Télécharger HYDAT {#telecharger-hydat}
+
+`tidyhydat` lit les données des RHC à partir d'une copie locale de la
+[base de données HYDAT](https://www.canada.ca/fr/environnement-changement-climatique/services/eau-apercu/volume/surveillance/releves/produits-donnees-services/archives-nationales-hydat.html).
+Téléchargez-la une seule fois avec la fonction suivante. `tidyhydat`
+enregistre la base de données et la retrouve lors des sessions R ultérieures.
+HYDAT est volumineuse, le téléchargement prend donc plusieurs minutes :
+
+```{r download-hydat, eval = FALSE}
+tidyhydat::download_hydat()
+```
+
+HYDAT est mise à jour plusieurs fois par année. Pour vérifier quelle version
+vous avez :
+
+```{r hydat-version, eval = FALSE}
+tidyhydat::hy_version()
+```
+
+`hydrocan` lui-même n'a pas besoin de HYDAT; seule la section de cette
+vignette portant sur les RHC en a besoin.
+
+## Sources de données
+
+`hc_list_sources()` dresse la liste des sources de données disponibles et des
+types de données que chacune publie :
+
+```{r sources}
+hc_list_sources()
+```
+
+Les colonnes `has_*` indiquent quelles fonctions de lecture renvoient des
+données pour une source : `hc_read_flows()` et `hc_read_daily_flows()` pour le
+débit, et `hc_read_levels()` et `hc_read_daily_levels()` pour le niveau d'eau.
+La colonne `description` contient un bref résumé de chaque source (en anglais).
+
+Chaque fournisseur publie ses données sous sa propre licence. Consultez les
+colonnes `license` et `terms_url` avant de réutiliser des données, et utilisez
+`hc_citation()` pour citer une source :
+
+```{r citation}
+hc_citation("bc_aquarius")
+```
+
+## Trouver des stations
+
+`hc_read_stations()` renvoie les métadonnées de toutes les stations de toutes
+les sources, ou d'une seule source si vous précisez `source`. Pour trouver des
+stations par nom ou par emplacement, filtrez le résultat avec `dplyr`.
+
+```{r stations}
+stations <- hc_read_stations()
+```
+
+### Par nom
+
+Si vous connaissez la rivière, cherchez dans les noms des stations. Par
+exemple, `grepl()` avec `ignore.case = TRUE` repère une partie d'un nom sans
+tenir compte des majuscules et minuscules :
+
+```{r stations-name}
+stations |>
+  filter(grepl("tsolum", station_name, ignore.case = TRUE)) |>
+  select(station_id, station_name, provider_name)
+```
+
+Une recherche par nom manque les affluents dont le nom ne mentionne pas la
+rivière, comme les ruisseaux Morrison et Portuguese.
+
+### Par zone
+
+Pour trouver toutes les stations d'une zone d'étude, filtrez sur `latitude` et
+`longitude`. Cette méthode fonctionne de la même façon pour tous les
+fournisseurs :
+
+```{r stations-area}
+tsolum_area <- stations |>
+  filter(
+    between(latitude, 49.65, 49.85),
+    between(longitude, -125.15, -124.95)
+  )
+
+tsolum_area |>
+  select(station_id, station_name, provider_name)
+```
+
+Cette recherche trouve aussi les stations des ruisseaux Morrison et Portuguese.
+
+### Par période d'enregistrement
+
+`period_start` et `period_end` indiquent la période pour laquelle chaque
+station dispose de données. Pour conserver les stations dont l'enregistrement
+couvre toute l'année 2024 :
+
+```{r stations-period}
+tsolum_area |>
+  filter(
+    period_start <= as.Date("2024-01-01"),
+    is.na(period_end) | period_end >= as.Date("2024-12-31")
+  ) |>
+  select(station_id, station_name, period_start, period_end)
+```
+
+`is.na(period_end)` conserve les stations sans date de fin, ce que certains
+fournisseurs utilisent pour les stations toujours en service. Ces dates
+proviennent des métadonnées de chaque fournisseur et décrivent l'ensemble de
+l'enregistrement, et non chacun de ses jours; vérifiez donc ce qu'une requête
+renvoie réellement.
+
+### Choisir les stations
+
+La combinaison des filtres par zone et par période donne les trois stations
+hydrométriques du gouvernement de la Colombie-Britannique utilisées dans la
+suite de cette vignette, deux sur la rivière Tsolum et une sur le ruisseau
+Morrison :
+
+```{r station-ids}
+tsolum_ids <- tsolum_area |>
+  filter(
+    period_start <= as.Date("2024-01-01"),
+    is.na(period_end) | period_end >= as.Date("2024-12-31")
+  ) |>
+  pull(station_id)
+
+tsolum_ids
+```
+
+## Lire les données de débit
+
+`hc_read_daily_flows()` lit le débit journalier d'une ou de plusieurs
+stations. La fonction accepte les arguments suivants :
+
+- `station_id` : un vecteur de caractères contenant des identifiants de
+  station, tels que renvoyés par `hc_read_stations()`.
+- `start_date` et `end_date` : la période à lire, sous forme de Dates ou de
+  chaînes de caractères au format `"AAAA-MM-JJ"`. Par défaut, `end_date`
+  correspond à la date du jour.
+- `source` : facultatif. `hydrocan` détermine à quelle source appartient
+  chaque identifiant de station, de sorte que des stations de différents
+  fournisseurs peuvent être lues en un seul appel. Précisez `source` pour
+  éviter cette recherche lorsque vous connaissez déjà le fournisseur.
+
+```{r daily-flows}
+bc_daily <- hc_read_daily_flows(
+  station_id = tsolum_ids,
+  start_date = "2024-01-01",
+  end_date = "2024-12-31"
+)
+
+bc_daily
+```
+
+L'en-tête résume ce qui a été renvoyé, y compris les stations demandées pour
+lesquelles il n'y a aucune donnée. En dessous se trouve un tibble comportant
+les mêmes colonnes pour tous les fournisseurs :
+
+- `station_id` : l'identifiant de la station attribué par le fournisseur.
+- `date` : le jour (classe Date). Les fonctions infrajournalières renvoient
+  plutôt une colonne `timestamp`, toujours en UTC.
+- `value` : la mesure.
+- `parameter` : ce qui a été mesuré, p. ex. `"water_discharge"` pour le débit.
+- `unit` : normalisée pour tous les fournisseurs, `"m3/s"` pour le débit et
+  `"m"` pour le niveau d'eau.
+- `provider_name` : la source d'où provient la ligne.
+- `quality_code` : le code de qualité ou de statut brut du fournisseur.
+- `qf_desc` : une description de `quality_code`, lorsque le fournisseur en
+  documente une.
+
+`hc_read_flows()` lit les données infrajournalières à l'intervalle
+d'enregistrement natif de chaque station. Pour la source `bc_aquarius`, la
+colonne `quality_code` des données infrajournalières correspond au niveau
+d'approbation de chaque valeur :
+
+```{r subdaily-flows}
+bc_subdaily <- hc_read_flows(
+  station_id = tsolum_ids,
+  start_date = "2024-01-01",
+  end_date = "2024-12-31"
+) |>
+  tibble::as_tibble()
+
+bc_subdaily |>
+  count(station_id, quality_code, qf_desc)
+```
+
+Les niveaux d'approbation sont WORKING (800, en cours de traitement),
+IN REVIEW (900, en révision), REVIEWED (950, révisé) et APPROVED (1200,
+approuvé). Les données récentes sont habituellement au niveau WORKING et
+peuvent changer après leur téléchargement. Les valeurs journalières de
+`bc_aquarius` n'ont pas de codes de qualité.
+
+## Ajouter les données des RHC
+
+`tidyhydat` lit les données des RHC à partir de votre copie locale de HYDAT
+(voir [Télécharger HYDAT](#telecharger-hydat)). Il dispose de sa propre
+recherche par nom de station :
+
+```{r wsc-search}
+tidyhydat::search_stn_name("tsolum")
+```
+
+La station 08HB011 des RHC, Tsolum River near Courtenay (C.-B.), se trouve en
+aval des stations du gouvernement de la Colombie-Britannique. `tidyhydat`
+utilise ses propres noms de colonnes; renommez-les donc pour qu'ils
+correspondent à ceux de `hydrocan`. Les symboles de données des RHC deviennent
+les codes de qualité. La table `hy_data_symbols` fournit aussi une description
+en français dans la colonne `SYMBOL_FR`, que l'on peut utiliser à la place de
+`SYMBOL_EN` :
+
+```{r wsc-flows}
+wsc_daily <- tidyhydat::hy_daily_flows(
+  station_number = "08HB011",
+  start_date = "2024-01-01",
+  end_date = "2024-12-31"
+) |>
+  left_join(
+    tidyhydat::hy_data_symbols |> select(SYMBOL_ID, SYMBOL_FR),
+    by = join_by(Symbol == SYMBOL_ID)
+  ) |>
+  select(
+    station_id = STATION_NUMBER,
+    date = Date,
+    value = Value,
+    quality_code = Symbol,
+    qf_desc = SYMBOL_FR
+  ) |>
+  mutate(
+    parameter = "water_discharge",
+    unit = "m3/s",
+    provider_name = "wsc",
+    .after = value
+  )
+```
+
+## Constituer le tableau combiné
+
+Puisque les colonnes correspondent, `bind_rows()` combine les deux sources. Les
+noms des stations provenant de `hc_read_stations()` et de
+`tidyhydat::hy_stations()` sont ajoutés pour l'étiquetage :
+
+```{r combine}
+station_names <- bind_rows(
+  stations |> select(station_id, station_name),
+  tidyhydat::hy_stations("08HB011") |>
+    select(station_id = STATION_NUMBER, station_name = STATION_NAME)
+)
+
+tsolum_flows <- bind_rows(bc_daily, wsc_daily) |>
+  tibble::as_tibble() |>
+  left_join(station_names, by = join_by(station_id))
+
+tsolum_flows |>
+  count(provider_name, station_id, station_name)
+```
+
+## Vérifier les données combinées
+
+Vérifiez l'exhaustivité des données avant de les utiliser. Une lacune à une
+station touche toute comparaison qui l'inclut :
+
+```{r completeness}
+days_in_period <- as.numeric(as.Date("2024-12-31") - as.Date("2024-01-01")) + 1
+
+tsolum_flows |>
+  summarise(
+    n_days = sum(!is.na(value)),
+    pct_complete = round(100 * n_days / days_in_period),
+    .by = c(provider_name, station_id, station_name)
+  )
+```
+
+Un hydrogramme de chaque station montre les lacunes et le moment des
+événements :
+
+```{r hydrographs, fig.alt = "Débit journalier en 2024 pour quatre stations du bassin versant de la rivière Tsolum, un panneau par station, coloré selon le fournisseur."}
+tsolum_flows |>
+  mutate(label = paste0(station_name, " (", station_id, ")")) |>
+  ggplot(aes(x = date, y = value, colour = provider_name)) +
+  geom_line(linewidth = 0.5, na.rm = TRUE) +
+  facet_wrap(vars(label), ncol = 2, scales = "free_y") +
+  scale_x_date(date_breaks = "3 months", date_labels = "%b") +
+  scale_colour_manual(values = c(bc_aquarius = "#2a78d6", wsc = "#1baf7a")) +
+  labs(x = "Date", y = "Débit (m3/s)", colour = "Fournisseur") +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+Chaque panneau a son propre axe des y; le graphique compare donc le moment des
+événements, et non leur ampleur. Les interruptions dans les lignes
+correspondent aux jours manquants.
+
+## Mises en garde
+
+Un format commun facilite la combinaison des données. Il ne rend pas pour
+autant équivalentes les données de différents fournisseurs. `hydrocan`
+documente la façon dont il demande et met en forme les données de chaque
+source, mais la façon dont chaque fournisseur recueille, traite et signale ses
+données relève du fournisseur. Il incombe à l'utilisateur de confirmer ces
+détails dans la documentation de chaque fournisseur avant d'analyser des
+données combinées. Vérifiez en particulier :
+
+- **La résolution.** Les données infrajournalières sont fournies à
+  l'intervalle d'enregistrement natif de chaque station, qui diffère d'une
+  station à l'autre et peut changer au cours d'un enregistrement. `hydrocan`
+  ne les rééchantillonne pas; confirmez donc l'intervalle des données lues
+  avant de les comparer ou de les agréger. Conservez les données
+  infrajournalières et journalières dans des tableaux distincts.
+- **Les limites de la journée.** Les fournisseurs peuvent définir une
+  « journée » différemment. Vérifiez dans la documentation du fournisseur
+  comment les valeurs journalières sont calculées; la colonne `docs_url` de
+  `hc_list_sources()` renvoie le lien vers cette documentation pour chaque source de `hydrocan`.
+- **Les fuseaux horaires.** Les horodatages infrajournaliers de `hydrocan`
+  sont toujours en UTC.
+- **Les données provisoires.** Les données récentes sont habituellement
+  provisoires et peuvent être révisées. La façon dont elles sont signalées
+  varie selon le fournisseur.
+
+## Prochaines étapes
+
+- La documentation de référence (en anglais) de
+  [`hc_read_flows()`](https://hakaiinstitute.github.io/hydrocan/reference/hc_read_flows.html),
+  [`hc_read_daily_flows()`](https://hakaiinstitute.github.io/hydrocan/reference/hc_read_daily_flows.html),
+  [`hc_read_levels()`](https://hakaiinstitute.github.io/hydrocan/reference/hc_read_levels.html),
+  [`hc_read_daily_levels()`](https://hakaiinstitute.github.io/hydrocan/reference/hc_read_daily_levels.html),
+  [`hc_read_stations()`](https://hakaiinstitute.github.io/hydrocan/reference/hc_read_stations.html)
+  et
+  [`hc_list_sources()`](https://hakaiinstitute.github.io/hydrocan/reference/hc_list_sources.html).
+- `vignette("hydrocan-adapters")` (en anglais) explique comment les sources
+  sont ajoutées, y compris comment écrire un adaptateur pour une nouvelle
+  source.
+- [`tidyhydat`](https://docs.ropensci.org/tidyhydat/) pour le réseau fédéral
+  des RHC.

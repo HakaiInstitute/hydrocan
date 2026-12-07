@@ -384,7 +384,7 @@ données combinées. Vérifiez en particulier :
 - **Les limites de la journée.** Les fournisseurs peuvent définir une
   « journée » différemment. Vérifiez dans la documentation du fournisseur
   comment les valeurs journalières sont calculées; la colonne `docs_url` de
-  `hc_list_sources()` y renvoie pour chaque source de `hydrocan`.
+  `hc_list_sources()` renvoie le lien vers cette documentation pour chaque source de `hydrocan`.
 - **Les fuseaux horaires.** Les horodatages infrajournaliers de `hydrocan`
   sont toujours en UTC.
 - **Les données provisoires.** Les données récentes sont habituellement

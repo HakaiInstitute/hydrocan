@@ -45,7 +45,7 @@ unique de toutes les données de débit disponibles pour une zone d'étude, en
 utilisant `hydrocan` et `tidyhydat` ensemble. La zone d'étude choisie en
 exemple est la rivière Tsolum, près de Courtenay (C.-B.). La vignette aborde :
 
-1. la liste et la citation des sources de données
+1. Répertorier et citer les sources de données
 2. la recherche de stations dans une zone d'étude
 3. la lecture des données de débit
 4. l'ajout des données des RHC à l'aide de `tidyhydat`

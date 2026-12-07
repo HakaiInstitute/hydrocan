@@ -38,7 +38,7 @@ fournisseurs peuvent être combinés directement.
 `hydrocan` couvre les réseaux de surveillance provinciaux, ceux des services
 publics et ceux des organismes de recherche. Il ne couvre pas le réseau fédéral
 des Relevés hydrologiques du Canada (RHC, ou WSC en anglais), qui est
-accessible au moyen de [`tidyhydat`](https://docs.ropensci.org/tidyhydat/).
+accessible avec [`tidyhydat`](https://docs.ropensci.org/tidyhydat/).
 
 Cette vignette présente un flux de travail courant : constituer un tableau
 unique de toutes les données de débit disponibles pour une zone d'étude, en
